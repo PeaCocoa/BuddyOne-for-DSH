@@ -80,7 +80,7 @@ x-auth-refresh-source: workbuddy
 DSH-Go 的插件本质上就是一个 **npm 包目录**：`dsh plugin --profile <name> add <包|路径>`
 把插件按 pnpm 装进 profile（**App 启动引擎用的 profile 叫 `web`**）。三条路：
 
-### 2.1 从本地目录装（开发中 / 还没发布时最常用）
+### 2.1 从本地目录装（开发中 / 离线手机）
 
 **网页版插件页**（DSH-Go → 引擎 → 插件 → 安装）里可以直接填**本地绝对路径**：
 
@@ -99,8 +99,9 @@ cp -r /path/to/dsh-workbuddy-bridge-go /root/.dsh/dsh-go/plugins/
 dsh plugin --profile web add /root/.dsh/dsh-go/plugins/dsh-workbuddy-bridge-go
 ```
 
-本仓库提供两个现成的安装物：**`dsh-workbuddy-bridge-go-0.1.0.zip`**（解压后填目录路径）与
-**`dsh-workbuddy-bridge-go-0.1.0.tgz`**（不解压，直接填 tarball 路径）。详见 [`INSTALL.md`](./INSTALL.md)。
+本仓库的发行包在 GitHub Releases：**`dsh-workbuddy-bridge-go.zip`**（解压后填目录路径）与
+**`dsh-workbuddy-bridge-go.tgz`**（不解压，直接填 tarball 路径）。文件名固定、不含版本号，
+更新时覆盖原文件重装即可。详见 [`INSTALL.md`](./INSTALL.md)。
 
 规矩（DSH-Go 官方插件约定）：
 
@@ -116,21 +117,14 @@ dsh plugin --profile web add /root/.dsh/dsh-go/plugins/dsh-workbuddy-bridge-go
 手机存储里的文件夹：拷到手机「下载」目录，在 **设置 → 打开「访问手机文件」** 后，本机环境里是
 `/sdcard/Download/`，再 `cp -r` 到 `/root/.dsh/dsh-go/plugins/`。
 
-### 2.2 从 npm / GitHub 装
+### 2.2 从本仓库 GitHub 装
 
 ```sh
-dsh plugin --profile web add github:<owner>/dsh-workbuddy-bridge-go
-dsh plugin --profile web add dsh-workbuddy-bridge-go   # 已发布到 npm
+dsh plugin --profile web add github:PeaCocoa/BuddyOne-for-DSH
 ```
 
-发布后要在 App 的插件市场里被搜到，需要四件独立的事都成立：npm 已发布 → dshfind 发现索引
-有条目 → 官方市场索引有条目 → App 能安装。详见 DSH-Go 官方《发布与上架》一文与本仓库的
-`package.json`（`keywords` 要带 `dsh-plugin` / `dsh-bundle`，`repository` 要回链公开仓库）。
-
-### 2.3 让 App 里的 agent 写
-
-DSH-Go 会把 `dsh-go-plugin` 技能装进本机引擎的 `$DSH_HOME/skills/`，直接在对话里说
-「输入框上面加个按钮，把剪贴板译成英文」这类需求，它会照规矩写插件、自查并安装。
+本插件**不发布到 npm**，只从这个公开仓库安装。仓库里的包名（内部标识）仍是
+`dsh-workbuddy-bridge-go`，面板显示名是「BuddyOne for DSH」——两者不同是正常的。
 
 ### 装好后怎么用
 
@@ -163,15 +157,18 @@ DSH-Go 会把 `dsh-go-plugin` 技能装进本机引擎的 `$DSH_HOME/skills/`，
 ## 三、装到本机 DSH（桌面）
 
 ```sh
-# 从本地目录（开发中）
+# 从本仓库 GitHub
+dsh plugin --profile web add github:PeaCocoa/BuddyOne-for-DSH
+
+# 或从本地目录（开发中）
 dsh plugin --profile web add /绝对路径/dsh-workbuddy-bridge-go
 
-# 从 npm / GitHub
-dsh plugin --profile web add github:<owner>/dsh-workbuddy-bridge-go
 dsh web
 ```
 
-行为完全一致；没有 DSH-Go 桥接时插件照常工作，只是少了原生面板与胶囊。
+行为与 DSH-Go 一致：网关照常工作；原生界面由 `dsh.client` 清单在浏览器端自动加载——
+侧栏出现「BuddyOne」入口，打开即用量整页（积分/签到/用量）。DSH-Go 那边则是 Host 面板 +
+两个胶囊，两套界面共用这一份包。
 桌面版同样遵守「改 `lib/` 要重启、`dshGo` 清单自动热读」这两条。
 
 ## 四、跑在云端沙盒 / 普通服务器（不装 DSH）
