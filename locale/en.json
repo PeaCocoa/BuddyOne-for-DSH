@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "BuddyOne for DSH",
+    "description": "Bring WorkBuddy models into DSH: QR sign-in, a local OpenAI-compatible gateway, and credits/check-in/usage panels. Native entry on both desktop DSH and DSH-Go."
+  }
+}

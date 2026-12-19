@@ -1,0 +1,10 @@
+# Applied when a profile selects this bundle:
+#   dsh plugin --profile web add dsh-workbuddy-bridge-go
+#   dsh plugin --profile web add github:<owner>/dsh-workbuddy-bridge-go
+#
+# The WorkBuddy provider row itself is NOT declared here: the model list follows
+# the live catalog, so the plugin writes that row into ~/.dsh/cordis.patch.yml
+# at runtime (the file dsh-hmr watches) and the picker updates without a restart.
+- insert:
+    - id: dsh-workbuddy-bridge-go
+      name: dsh-workbuddy-bridge-go

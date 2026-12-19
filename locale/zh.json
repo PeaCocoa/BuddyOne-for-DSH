@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "BuddyOne for DSH",
+    "description": "把 WorkBuddy 模型接进 DSH，扫码登录，本地 OpenAI 兼容网关，积分/签到/用量面板。桌面 DSH 与 DSH-Go 双平台原生入口。"
+  }
+}

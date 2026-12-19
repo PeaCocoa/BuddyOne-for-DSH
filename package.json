@@ -1,0 +1,101 @@
+{
+  "name": "dsh-workbuddy-bridge-go",
+  "version": "0.2.0",
+  "description": "BuddyOne for DSH：把 Buddy 账号的模型接进 DeepSeek Harness，手机本机扫码登录，本地暴露 OpenAI 兼容 API，并把模型注册成 DSH provider。适配 DSH-Go 原生界面。",
+  "author": "BuddyOne contributors",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon.svg": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "client.js",
+    "icon.svg",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "INSTALL.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node ../../sdk/plugin-kit/bin/check.mjs . --load"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar"]
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "BuddyOne for DSH",
+      "en": "BuddyOne for DSH"
+    },
+    "icon": "bolt",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "wb-credits",
+          "label": {
+            "zh": "WB 积分",
+            "en": "WB Credits"
+          },
+          "icon": "wallet"
+        },
+        {
+          "id": "wb-checkin",
+          "label": {
+            "zh": "WB 签到",
+            "en": "Check-in"
+          },
+          "icon": "coin"
+        }
+      ],
+      "panels": [
+        {
+          "id": "workbuddy",
+          "title": {
+            "zh": "BuddyOne",
+            "en": "BuddyOne"
+          },
+          "icon": "bolt",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": {
+            "zh": "用量",
+            "en": "Usage"
+          },
+          "icon": "wallet",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel"
+          ]
+        }
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.2.1-rc.2 <1.0.0-0"
+  }
+}

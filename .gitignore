@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# 本地运行时状态与凭据（切勿入库）
+config.json
+auth.json
+usage.json
+catalog-*.json
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
