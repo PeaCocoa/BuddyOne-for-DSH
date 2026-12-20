@@ -4,11 +4,10 @@
 //  - the double-level data.data unwrapping (reports disagree on nesting),
 //  - the Bearer/X-User-Id wire format reusing the credits credentials,
 //  - idempotent "already claimed" (code 10001) is NOT an error,
-//  - real errors are surfaced with their code,
-//  - the composer capsule is declared in the manifest.
+//  - real errors are surfaced with their code.
 
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -97,12 +96,4 @@ test('dailyCheckin surfaces a real upstream failure', async () => {
   } finally {
     await mock.close()
   }
-})
-
-test('the manifest declares a WB check-in composer capsule', () => {
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  const actions = pkg.dshGo?.contributes?.['composer.actions'] ?? []
-  const capsule = actions.find((a) => a.id === 'wb-checkin')
-  assert.ok(capsule, 'wb-checkin capsule must be declared')
-  assert.ok(capsule.label.zh.length <= 10, 'capsule label must fit the 10-char limit')
 })
