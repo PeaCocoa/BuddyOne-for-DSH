@@ -1,6 +1,6 @@
 {
   "name": "dsh-workbuddy-bridge-go",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "BuddyOne for DSH：把 Buddy 账号的模型接进 DeepSeek Harness，手机本机扫码登录，本地暴露 OpenAI 兼容 API，并把模型注册成 DSH provider。适配 DSH-Go 原生界面。",
   "author": "BuddyOne contributors",
   "license": "MIT",

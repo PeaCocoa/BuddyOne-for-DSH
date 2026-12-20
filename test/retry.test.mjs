@@ -105,3 +105,29 @@ test('a deterministic 400 (code 11128 channel check) is never retried', async ()
     await mock.close()
   }
 })
+
+test('a mid-stream error frame is rewritten in-place, not a 500 or a dropped stream', async () => {
+  // Regression: the streaming path rewrote error frames with upstreamMessage(),
+  // which was never imported — a ReferenceError that killed the stream dead.
+  const mock = await startMockUpstream({ chatErrorFrame: { code: 50001, msg: '上游业务错误' } })
+  const gw = await serve(mock)
+  try {
+    const res = await fetch(`${gw.base}/v1/chat/completions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
+      body: JSON.stringify({ ...chatBody, stream: true }),
+    })
+    assert.equal(res.status, 200)
+    const text = await res.text()
+    const frames = text.split('\n\n').filter((b) => b.startsWith('data:') && !b.includes('[DONE]'))
+    const payloads = frames.map((f) => JSON.parse(f.slice(5).trim()))
+    const errorFrame = payloads.find((p) => p.error)
+    assert.ok(errorFrame, 'the error frame must survive as an OpenAI-shaped error')
+    assert.equal(errorFrame.error.message, '上游业务错误')
+    assert.ok(payloads.some((p) => p.choices?.[0]?.delta?.content === '你好'), 'frames before the error still stream')
+    assert.ok(payloads.some((p) => p.choices?.[0]?.delta?.content === '，世界'), 'frames after the error still stream')
+  } finally {
+    await gw.close()
+    await mock.close()
+  }
+})

@@ -11,7 +11,7 @@ function mockJwt(claims) {
   return `${b64({ alg: 'none', typ: 'JWT' })}.${b64(claims)}.mock-signature`
 }
 
-export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, chatFailStatus = 409, checkinStatus = {}, checkinClaimCode = 0, catalogRows, consoleModels, refreshFailStatus } = {}) {
+export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, chatFailStatus = 409, checkinStatus = {}, checkinClaimCode = 0, catalogRows, consoleModels, refreshFailStatus, chatErrorFrame } = {}) {
   const requests = []
   const polls = new Map()
   let tokens = 0
@@ -177,6 +177,11 @@ export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, c
       }
       res.writeHead(200, { 'content-type': 'text/event-stream' })
       res.write(`data: ${JSON.stringify({ id: 'cmb-1', object: 'chat.completion.chunk', model: body?.model, choices: [{ index: 0, delta: { role: 'assistant', content: '你好' } }] })}\n\n`)
+      // Mid-stream error frame (the upstream does emit these): the gateway must
+      // rewrite it into the OpenAI error shape and keep the stream alive.
+      if (chatErrorFrame) {
+        res.write(`data: ${JSON.stringify({ error: { code: chatErrorFrame.code ?? 50001, msg: chatErrorFrame.msg ?? '上游业务错误' } })}\n\n`)
+      }
       res.write(`data: ${JSON.stringify({ id: 'cmb-1', object: 'chat.completion.chunk', model: body?.model, choices: [{ index: 0, delta: { content: '，世界' }, finish_reason: 'stop' }] })}\n\n`)
       res.write(`data: ${JSON.stringify({ id: 'cmb-1', object: 'chat.completion.chunk', model: body?.model, choices: [], usage: { prompt_tokens: 11, completion_tokens: 5, total_tokens: 16, credit: 0.51 } })}\n\n`)
       res.write('data: [DONE]\n\n')
