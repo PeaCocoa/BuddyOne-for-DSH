@@ -11,7 +11,7 @@ function mockJwt(claims) {
   return `${b64({ alg: 'none', typ: 'JWT' })}.${b64(claims)}.mock-signature`
 }
 
-export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, chatFailStatus = 409, checkinStatus = {}, checkinClaimCode = 0, catalogRows, consoleModels } = {}) {
+export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, chatFailStatus = 409, checkinStatus = {}, checkinClaimCode = 0, catalogRows, consoleModels, refreshFailStatus } = {}) {
   const requests = []
   const polls = new Map()
   let tokens = 0
@@ -90,6 +90,10 @@ export async function startMockUpstream({ pendingPolls = 1, chatFailFirst = 0, c
     // 4. refresh
     if (req.method === 'POST' && url.pathname === '/v2/plugin/auth/token/refresh') {
       tokens += 1
+      if (refreshFailStatus) {
+        json(refreshFailStatus, { code: refreshFailStatus, message: 'refresh rejected by mock' })
+        return
+      }
       json(200, { code: 0, data: { accessToken: 'access-2', refreshToken: 'refresh-2', expiresIn: 3600 } })
       return
     }

@@ -307,7 +307,7 @@ profile 名取 `DSH_PROFILE` 环境变量，默认 `web`（DSH-Go 与 `dsh web` 
 ## 八、验证
 
 ```sh
-node --test test/*.test.mjs        # 102 项：扫码/目录/对话/补丁 + 价格标签/思考深度 + 积分守护 + 用量面板 + 浏览器 UI 端点与 Client 契约
+node --test test/*.test.mjs        # 106 项：扫码/目录/对话/补丁 + 价格标签/思考深度 + 积分守护 + 用量面板 + 浏览器 UI 端点与 Client 契约 + 登录态单飞与失效清理
 ```
 
 DSH-Go 官方校验（需要 DSH-Go 仓库里的 sdk/plugin-kit）：
